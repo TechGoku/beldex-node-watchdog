@@ -1,0 +1,64 @@
+# systemd unit for the Beldex node watchdog.
+#
+# It runs as its own unprivileged user. The only privileged thing it can do is
+# restart the Beldex daemon, and that is granted by the polkit rule next to
+# this file (50-beldex-watchdog.rules), not by running as root.
+#
+# Install:  /etc/systemd/system/beldex-watchdog.service
+# See the README for the full steps.
+
+[Unit]
+Description=Beldex node watchdog
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=notify
+NotifyAccess=main
+User=beldex-watchdog
+Group=beldex-watchdog
+# Lets it save the daemon's recent log lines as evidence before a restart.
+SupplementaryGroups=systemd-journal
+ExecStart=/usr/bin/python3 -I /usr/local/lib/beldex-watchdog/beldex-watchdog.pyz --config /etc/beldex-watchdog/config.ini run
+Restart=always
+RestartSec=10
+# The watchdog reports to systemd that it is alive; if that stops for this
+# long, systemd restarts it. So the watcher is watched too.
+WatchdogSec=300
+TimeoutStopSec=30
+# Creates /var/lib/beldex-watchdog, owned by the service user, mode 0700.
+StateDirectory=beldex-watchdog
+StateDirectoryMode=0700
+UMask=0077
+
+# --- Sandbox: the service gets only what it needs -------------------------
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+RemoveIPC=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+# Loopback RPC, alert delivery over the internet, and the systemd/D-Bus sockets.
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+# Deliberately NOT set: ProtectProc=invisible and PrivateUsers=yes. Either
+# would hide the Beldex daemon's process, and seeing that process is how the
+# watchdog tells "hung" from "stopped".
+
+[Install]
+WantedBy=multi-user.target

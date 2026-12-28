@@ -1,0 +1,8 @@
+# Never commit a real configuration: it holds alert tokens.
+config.ini
+*.local.ini
+/state/
+/dist/
+__pycache__/
+*.pyc
+*.egg-info/

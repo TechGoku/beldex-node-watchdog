@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Beldex Watchdog</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<script src="theme.js"></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-ok" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M4.6 8.3l2.3 2.3 4.5-4.8" fill="none" stroke="var(--on-fill)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 1.2l7 12.6H1z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M8 6v3.6" stroke="var(--on-fill-warn)" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="11.7" r="1" fill="var(--on-fill-warn)"/></symbol>
+  <symbol id="i-crit" viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="14" rx="3.5" fill="currentColor"/><path d="M5.2 5.2l5.6 5.6M10.8 5.2l-5.6 5.6" stroke="var(--on-fill)" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-unknown" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.6 2.2"/></symbol>
+  <symbol id="i-info" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="currentColor"/><circle cx="8" cy="4.9" r="1" fill="var(--on-fill)"/><path d="M8 7.4v4" stroke="var(--on-fill)" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M6.2 5.2v5.6M9.8 5.2v5.6" stroke="var(--on-fill)" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-theme" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.8a6.2 6.2 0 010 12.4z" fill="currentColor"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#191919"/><path d="M5 17h5l3-8 5 15 3-9h6" fill="none" stroke="#0aac23" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div>
+        <h1>Beldex Watchdog</h1>
+        <p class="muted" id="host-line">Connecting…</p>
+      </div>
+    </div>
+    <button type="button" class="ghost-button" id="theme-toggle" aria-label="Switch colour theme">
+      <svg class="icon" aria-hidden="true"><use href="#i-theme"></use></svg>
+      <span id="theme-label">Theme: system</span>
+    </button>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <section class="overall tone-neutral" id="overall" aria-labelledby="overall-title">
+    <svg class="overall-icon" aria-hidden="true"><use id="overall-icon-use" href="#i-unknown"></use></svg>
+    <div class="overall-text">
+      <h2 id="overall-title" role="status" aria-live="polite">Connecting to the watchdog…</h2>
+      <p class="muted" id="overall-detail">Waiting for the first status.</p>
+    </div>
+    <p class="muted overall-fresh" id="overall-fresh"></p>
+  </section>
+
+  <div id="nodes" aria-label="Nodes"></div>
+
+  <section class="card" id="events-card" aria-labelledby="events-title">
+    <div class="card-head">
+      <h2 id="events-title">Events</h2>
+      <p class="muted">What the watchdog noticed and did, newest first.</p>
+    </div>
+    <div class="table-scroll">
+      <table class="events" id="events-table">
+        <thead><tr><th scope="col">When</th><th scope="col">Node</th><th scope="col">Event</th></tr></thead>
+        <tbody id="events-body"></tbody>
+      </table>
+    </div>
+    <p class="muted empty" id="events-empty">Nothing has happened yet.</p>
+    <button type="button" class="ghost-button" id="events-more" hidden>Show older events</button>
+  </section>
+</main>
+
+<footer class="wrap footer">
+  <p id="footer-alerts" class="muted"></p>
+  <p class="muted">This page is read-only and is served only to this machine. It cannot restart or change anything.</p>
+</footer>
+
+<div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+<noscript><p class="wrap noscript">This page needs JavaScript to show the live status. On the node you can also run <code>beldex-watchdog status</code>.</p></noscript>
+</body>
+</html>

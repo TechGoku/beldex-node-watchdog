@@ -1,0 +1,21 @@
+// polkit rule: lets the beldex-watchdog user restart the Beldex daemon, and
+// nothing else. It cannot stop it, start other services, or change units.
+//
+// Install as /etc/polkit-1/rules.d/50-beldex-watchdog.rules (owner root, mode 0644).
+// Needs polkit 0.106 or newer (Debian 12+, Ubuntu 24.04+). On older systems
+// use the root drop-in described in the README instead.
+//
+// List every unit the watchdog may restart, exactly as written in its config.
+
+polkit.addRule(function (action, subject) {
+    var units = [
+        "beldex-node.service"
+        // , "beldex-node@02.service"
+    ];
+    if (action.id === "org.freedesktop.systemd1.manage-units" &&
+        subject.user === "beldex-watchdog" &&
+        action.lookup("verb") === "restart" &&
+        units.indexOf(action.lookup("unit")) !== -1) {
+        return polkit.Result.YES;
+    }
+});
